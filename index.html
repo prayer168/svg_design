@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SVG 動畫工作台</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <aside class="side-panel" aria-label="動畫生成設定">
+        <div class="brand-row">
+          <div class="brand-mark" aria-hidden="true">S</div>
+          <div>
+            <h1>SVG 動畫工作台</h1>
+            <p>Prompt、照片或網址轉成可調整的專業 SVG 動畫。</p>
+          </div>
+        </div>
+
+        <section class="panel-section">
+          <div class="section-heading">
+            <h2>素材來源</h2>
+            <span id="sourceStatus">Prompt</span>
+          </div>
+          <div class="source-tabs" role="tablist" aria-label="選擇素材來源">
+            <button class="tab-button active" type="button" data-source="prompt" aria-selected="true">文字</button>
+            <button class="tab-button" type="button" data-source="image" aria-selected="false">照片</button>
+            <button class="tab-button" type="button" data-source="link" aria-selected="false">連結</button>
+          </div>
+
+          <div class="source-pane active" data-pane="prompt">
+            <label for="mainPrompt">提示詞</label>
+            <textarea id="mainPrompt" rows="5">流動的科技品牌標誌，線條像光軌一樣聚合，最後形成乾淨的幾何圖形</textarea>
+          </div>
+
+          <div class="source-pane" data-pane="image">
+            <label for="imageInput">上傳照片</label>
+            <input id="imageInput" type="file" accept="image/*" />
+            <div class="image-chip" id="imageChip">尚未選擇照片</div>
+          </div>
+
+          <div class="source-pane" data-pane="link">
+            <label for="linkInput">參考連結</label>
+            <input id="linkInput" type="url" placeholder="https://example.com/product" />
+          </div>
+        </section>
+
+        <section class="panel-section">
+          <div class="section-heading">
+            <h2>動畫提示詞</h2>
+            <button class="icon-button" type="button" id="randomizeButton" title="隨機配方" aria-label="隨機配方">↻</button>
+          </div>
+
+          <label for="stylePrompt">補充提示詞</label>
+          <input id="stylePrompt" type="text" value="高級、俐落、可用於 SaaS 首頁，動態有節奏感" />
+
+          <div class="field-grid">
+            <div>
+              <label for="moodSelect">視覺風格</label>
+              <select id="moodSelect">
+                <option value="precise">精密科技</option>
+                <option value="editorial">精品編輯</option>
+                <option value="playful">活潑插畫</option>
+                <option value="minimal">極簡識別</option>
+              </select>
+            </div>
+            <div>
+              <label for="motionSelect">動態節奏</label>
+              <select id="motionSelect">
+                <option value="orbit">環繞聚合</option>
+                <option value="draw">線條描繪</option>
+                <option value="pulse">脈衝呼吸</option>
+                <option value="wave">波形流動</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="slider-row">
+            <label for="complexityRange">細節密度</label>
+            <output id="complexityValue">68</output>
+          </div>
+          <input id="complexityRange" type="range" min="20" max="100" value="68" />
+
+          <div class="slider-row">
+            <label for="durationRange">動畫秒數</label>
+            <output id="durationValue">6.0s</output>
+          </div>
+          <input id="durationRange" type="range" min="2" max="12" step="0.5" value="6" />
+
+          <div class="toggle-row">
+            <label><input id="loopToggle" type="checkbox" checked /> 循環播放</label>
+            <label><input id="textToggle" type="checkbox" checked /> 加入標題</label>
+          </div>
+        </section>
+
+        <section class="panel-section compact">
+          <div class="button-row">
+            <button class="primary-button" type="button" id="generateButton">生成動畫</button>
+            <button class="secondary-button" type="button" id="downloadButton">下載 SVG</button>
+          </div>
+        </section>
+      </aside>
+
+      <section class="workspace" aria-label="SVG 動畫預覽">
+        <header class="topbar">
+          <div>
+            <p class="eyebrow">Live SVG Composer</p>
+            <h2 id="projectTitle">科技品牌動態識別</h2>
+          </div>
+          <div class="status-stack">
+            <span id="qualityBadge">Ready</span>
+            <span id="sizeBadge">1440 x 900</span>
+          </div>
+        </header>
+
+        <div class="preview-stage">
+          <div class="preview-toolbar" aria-label="預覽工具列">
+            <button class="icon-button" type="button" id="playButton" title="播放或暫停" aria-label="播放或暫停">Ⅱ</button>
+            <button class="icon-button" type="button" id="restartButton" title="重新開始" aria-label="重新開始">↺</button>
+            <button class="icon-button" type="button" id="copyButton" title="複製 SVG 程式碼" aria-label="複製 SVG 程式碼">⧉</button>
+          </div>
+          <div id="svgMount" class="svg-mount"></div>
+        </div>
+
+        <div class="bottom-panel">
+          <section class="timeline-panel" aria-label="動畫時間軸">
+            <div class="section-heading">
+              <h2>時間軸</h2>
+              <span id="timelineMeta">4 scenes</span>
+            </div>
+            <div class="timeline" id="timeline"></div>
+          </section>
+
+          <section class="prompt-panel" aria-label="生成摘要">
+            <div class="section-heading">
+              <h2>生成摘要</h2>
+              <span id="tokenBadge">SVG</span>
+            </div>
+            <p id="summaryText"></p>
+          </section>
+        </div>
+      </section>
+    </main>
+
+    <script src="./script.js"></script>
+  </body>
+</html>
